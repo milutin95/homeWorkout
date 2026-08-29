@@ -2,8 +2,9 @@ import { Pressable, View, StyleSheet } from 'react-native';
 import { AppText } from '../../components/AppText';
 import { Tag } from '../../components/Tag';
 import { colors, space } from '../../theme';
+import type { BadgeView } from '../../lib/compare';
 
-export type BadgeView = { text: string; kind: 'new' | 'prev' | 'better' | 'same' | 'worse' };
+export type { BadgeView };
 
 type Props = {
   name: string; setsLabel: string; rir: string | null; isWeighted: boolean; done: boolean; open: boolean;
