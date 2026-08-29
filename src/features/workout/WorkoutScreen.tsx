@@ -33,7 +33,7 @@ export function WorkoutScreen() {
       <WorkoutHeader done={0} total={0} />
       <DayChips days={data.days} selectedId={selectedDayId} completedIds={new Set()} onSelect={setSelectedDayId} />
       <ScrollView keyboardShouldPersistTaps="handled">
-        {selectedDayId ? <DayView dayId={selectedDayId} /> : null}
+        {selectedDayId ? <DayView dayId={selectedDayId} planId={data.plan.id} /> : null}
       </ScrollView>
     </SafeAreaView>
   );
