@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KUĆNA TERETANA</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;700&display=swap');
+  :root{--bg:#0a0a0f;--surface:#111118;--surface2:#1a1a24;--surface3:#20202e;--border:#2a2a3a;--border2:#353548;--accent:#c8ff00;--accent2:#ff4d6d;--accent3:#00d4ff;--text:#e8e8f0;--muted:#6b6b80;--done-border:#3a6000;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+  body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 20% -10%,rgba(200,255,0,.06),transparent 60%),radial-gradient(ellipse 60% 40% at 80% 110%,rgba(255,77,109,.04),transparent 60%);pointer-events:none;z-index:0;}
+  .container{max-width:700px;margin:0 auto;padding:0 14px 100px;position:relative;z-index:1;}
+  header{padding:24px 0 18px;display:flex;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--border);margin-bottom:4px;}
+  .logo{font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:4px;color:var(--accent);text-shadow:0 0 40px rgba(200,255,0,.25);}
+  .logo span{color:var(--text);opacity:.25;}
+  .header-right{text-align:right;}
+  .current-date{font-size:11px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;}
+  .progress-global{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--accent);letter-spacing:2px;}
+  .nav-row{display:flex;gap:4px;padding:12px 0 4px;overflow-x:auto;scrollbar-width:none;}
+  .nav-row::-webkit-scrollbar{display:none;}
+  .day-tab{flex-shrink:0;padding:7px 14px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;border-radius:4px;transition:all .18s;}
+  .day-tab:hover{border-color:var(--accent);color:var(--accent);}
+  .day-tab.active{background:var(--accent);border-color:var(--accent);color:#000;}
+  .day-tab.completed-tab{border-color:var(--done-border);color:var(--done-border);}
+  .hist-tab{flex-shrink:0;padding:7px 13px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;border-radius:4px;transition:all .18s;margin-left:auto;}
+  .hist-tab:hover{border-color:var(--accent3);color:var(--accent3);}
+  .hist-tab.active{background:var(--accent3);border-color:var(--accent3);color:#000;}
+  .day-view{display:none;}
+  .day-view.visible{display:block;}
+  .day-header{padding:16px 0 12px;display:flex;align-items:center;justify-content:space-between;}
+  .day-title{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:3px;line-height:1;}
+  .day-subtitle{font-size:10px;color:var(--muted);letter-spacing:3px;text-transform:uppercase;margin-top:3px;}
+  .day-progress-bar{width:70px;height:2px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:4px;}
+  .day-progress-fill{height:100%;border-radius:2px;transition:width .4s;}
+  .day-progress-text{font-size:10px;color:var(--muted);letter-spacing:1px;text-align:right;}
+  .btn-small{background:transparent;border:1px solid var(--border);color:var(--muted);font-family:'DM Sans',sans-serif;font-size:11px;padding:5px 9px;cursor:pointer;border-radius:3px;transition:all .18s;}
+  .btn-small:hover{border-color:var(--accent2);color:var(--accent2);}
+  .block-section{margin-bottom:16px;}
+  .block-header{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+  .block-label{font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:3px;padding:3px 10px;border-radius:3px;border:1px solid;}
+  .block-rest{font-size:10px;color:var(--muted);letter-spacing:1px;}
+  .block-line{flex:1;height:1px;background:var(--border);}
+  .exercise-list{display:flex;flex-direction:column;gap:7px;}
+  .exercise-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;transition:border-color .2s;animation:slideIn .3s ease both;}
+  .exercise-card.done{border-color:var(--done-border);}
+  @keyframes slideIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+  .ex-header{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;user-select:none;}
+  .ex-header:hover{background:var(--surface2);}
+  .ex-check{width:20px;height:20px;border-radius:50%;border:2px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;transition:all .2s;}
+  .exercise-card.done .ex-check{background:var(--accent);border-color:var(--accent);color:#000;}
+  .ex-info{flex:1;min-width:0;}
+  .ex-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .2s;}
+  .exercise-card.done .ex-name{color:var(--muted);text-decoration:line-through;}
+  .ex-meta{display:flex;gap:5px;margin-top:3px;flex-wrap:wrap;}
+  .tag{font-size:10px;padding:2px 7px;border-radius:3px;letter-spacing:.5px;font-weight:600;}
+  .tag-sets{background:rgba(200,255,0,.08);color:var(--accent);border:1px solid rgba(200,255,0,.18);}
+  .tag-rir{background:rgba(255,77,109,.08);color:var(--accent2);border:1px solid rgba(255,77,109,.18);}
+  .tag-bw{background:rgba(0,212,255,.08);color:var(--accent3);border:1px solid rgba(0,212,255,.18);}
+  .ex-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+  .last-badge{font-size:10px;color:var(--muted);background:var(--surface2);border:1px solid var(--border);border-radius:3px;padding:2px 6px;white-space:nowrap;}
+  .last-badge.better{color:#c8ff00;border-color:rgba(200,255,0,.25);background:rgba(200,255,0,.06);}
+  .last-badge.same{color:#ffb700;border-color:rgba(255,183,0,.25);background:rgba(255,183,0,.06);}
+  .last-badge.worse{color:#ff4d6d;border-color:rgba(255,77,109,.25);background:rgba(255,77,109,.06);}
+  .ex-chevron{font-size:12px;color:var(--muted);transition:transform .2s;}
+  .exercise-card.open .ex-chevron{transform:rotate(180deg);}
+  .set-panel{display:none;padding:0 14px 14px;}
+  .exercise-card.open .set-panel{display:block;}
+  .set-table-wrap{overflow-x:auto;}
+  .set-table{width:100%;border-collapse:collapse;font-size:13px;}
+  .set-table th{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);padding:0 6px 8px;text-align:center;border-bottom:1px solid var(--border);}
+  .set-table th:first-child{text-align:left;width:34px;}
+  .set-table td{padding:7px 4px;text-align:center;vertical-align:middle;}
+  .set-table td:first-child{text-align:left;}
+  .set-num{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--muted);}
+  .set-input{width:64px;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;text-align:center;padding:7px 4px;border-radius:6px;outline:none;transition:border-color .18s;-moz-appearance:textfield;}
+  .set-input::-webkit-outer-spin-button,.set-input::-webkit-inner-spin-button{-webkit-appearance:none;}
+  .set-input:focus{border-color:var(--accent);background:var(--surface3);}
+  .set-input.wide{width:90px;}
+  .delta{font-size:10px;font-weight:700;margin-top:2px;min-height:14px;text-align:center;}
+  .delta.up{color:#c8ff00}.delta.down{color:#ff4d6d}.delta.eq{color:#ffb700;}
+  .prev-val{font-size:10px;color:var(--muted);}
+  .set-done-btn{width:30px;height:30px;border-radius:50%;border:2px solid var(--border2);background:transparent;color:transparent;font-size:13px;cursor:pointer;transition:all .18s;display:flex;align-items:center;justify-content:center;margin:0 auto;}
+  .set-done-btn.checked{background:var(--accent);border-color:var(--accent);color:#000;}
+  .set-done-btn:hover{border-color:var(--accent);}
+  .panel-footer{display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:8px;}
+  .notes-input{flex:1;background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-family:'DM Sans',sans-serif;font-size:12px;padding:7px 10px;border-radius:5px;outline:none;resize:none;height:34px;transition:border-color .18s,color .18s;}
+  .notes-input:focus{border-color:var(--border2);color:var(--text);}
+  .notes-input::placeholder{color:var(--muted);opacity:.45;}
+  .mark-all-btn{flex-shrink:0;background:var(--accent);border:none;color:#000;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:8px 13px;border-radius:5px;cursor:pointer;white-space:nowrap;}
+  .mark-all-btn:hover{opacity:.85;}
+  #historyView{display:none;padding-top:10px;}
+  #historyView.visible{display:block;}
+  .hist-section-title{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:3px;color:var(--accent3);border-bottom:1px solid var(--border);padding-bottom:6px;margin:16px 0 10px;}
+  .hist-ex-row{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:6px;}
+  .hist-ex-name{font-weight:600;font-size:13px;margin-bottom:6px;}
+  .hist-sets-row{display:flex;flex-wrap:wrap;gap:5px;}
+  .hist-set-pill{font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;background:var(--surface2);border:1px solid var(--border);color:var(--text);}
+  .hist-set-pill.done-pill{background:rgba(200,255,0,.07);border-color:rgba(200,255,0,.2);color:var(--accent);}
+  .hist-empty{color:var(--muted);font-size:13px;text-align:center;padding:40px 0;letter-spacing:1px;line-height:2;}
+  .clear-hist-btn{background:transparent;border:1px solid rgba(255,77,109,.3);color:var(--accent2);font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:1px;text-transform:uppercase;padding:6px 14px;border-radius:4px;cursor:pointer;display:block;margin:16px auto 0;}
+  .clear-hist-btn:hover{background:rgba(255,77,109,.08);}
+  .timer-bar{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);padding:10px 18px;display:flex;align-items:center;justify-content:space-between;z-index:100;transform:translateY(100%);transition:transform .3s ease;}
+  .timer-bar.visible{transform:translateY(0);}
+  .timer-progress{position:absolute;top:0;left:0;height:2px;background:var(--accent);transition:width 1s linear,background .3s;}
+  .timer-progress.urgent{background:var(--accent2);}
+  .timer-label{font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;}
+  .timer-ex{font-size:12px;font-weight:500;color:var(--text);margin-top:1px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .timer-display{font-family:'Bebas Neue',sans-serif;font-size:34px;color:var(--accent);letter-spacing:3px;line-height:1;transition:color .3s;}
+  .timer-display.urgent{color:var(--accent2);}
+  .timer-btn{background:var(--surface2);border:1px solid var(--accent2);color:var(--accent2);font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;padding:6px 11px;cursor:pointer;border-radius:4px;}
+  .complete-overlay{display:none;position:fixed;inset:0;background:rgba(10,10,15,.95);z-index:200;align-items:center;justify-content:center;flex-direction:column;text-align:center;gap:14px;}
+  .complete-overlay.visible{display:flex;}
+  .complete-icon{font-size:60px;animation:pop .5s ease;}
+  @keyframes pop{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+  .complete-title{font-family:'Bebas Neue',sans-serif;font-size:48px;color:var(--accent);letter-spacing:6px;text-shadow:0 0 60px rgba(200,255,0,.4);}
+  .complete-sub{font-size:13px;color:var(--muted);letter-spacing:2px;}
+  .complete-close{margin-top:6px;background:var(--accent);color:#000;border:none;font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:3px;padding:12px 30px;border-radius:4px;cursor:pointer;}
+  .confetti-dot{position:fixed;width:7px;height:7px;border-radius:50%;pointer-events:none;z-index:210;animation:confettiFall 2s ease-out forwards;}
+  @keyframes confettiFall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(100vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="logo">KUĆNA<span>.</span></div>
+    <div class="header-right">
+      <div class="current-date" id="currentDate"></div>
+      <div class="progress-global" id="globalProgress">0 / 0</div>
+    </div>
+  </header>
+  <div class="nav-row" id="dayTabs">
+    <button class="hist-tab" id="histTabBtn" onclick="switchToHistory()">📋 ISTORIJA</button>
+  </div>
+  <div id="dayViews"></div>
+  <div id="historyView">
+    <div id="historyContent"></div>
+    <button class="clear-hist-btn" onclick="clearHistory()">🗑 Obriši istoriju</button>
+  </div>
+</div>
+<div class="timer-bar" id="timerBar">
+  <div class="timer-progress" id="timerProgress"></div>
+  <div>
+    <div class="timer-label">ODMOR</div>
+    <div class="timer-ex" id="timerExName">—</div>
+  </div>
+  <div class="timer-display" id="timerDisplay">0:00</div>
+  <button class="timer-btn" onclick="skipTimer()">PRESKOČI</button>
+</div>
+<div class="complete-overlay" id="completeOverlay">
+  <div class="complete-icon">🏆</div>
+  <div class="complete-title">ZAVRŠENO!</div>
+  <div class="complete-sub" id="completeSub"></div>
+  <button class="complete-close" onclick="closeComplete()">NAZAD NA PLAN</button>
+</div>
+<script>
+const WEIGHTED=['Zgibovi (nadhvat)','Chin-Up (podhvat)','Dips'];
+
+const DAYS=[
+  {id:'uto',day:'UTO',title:'TRENING A',subtitle:'SNAGA + RAMENA',color:'#c8ff00',blocks:[
+    {label:'A',color:'#c8ff00',rest:'90–120 s',exercises:[
+      {name:'Čučanj',              sets:'4×6–8',   rir:'RIR 1–2',rest:120,n:4},
+      {name:'Zgibovi (nadhvat)',   sets:'4×6–10',  rir:'RIR 1',  rest:90, n:4},
+    ]},
+    {label:'B',color:'#ffb700',rest:'90 s',exercises:[
+      {name:'Bench Press',         sets:'4×6–8',   rir:'RIR 1–2',rest:120,n:4},
+      {name:'Face Pull',           sets:'3×12–15', rir:'RIR 1',  rest:60, n:3},
+    ]},
+    {label:'C',color:'#ff4d6d',rest:'60–90 s',exercises:[
+      {name:'Military Press',      sets:'3×6–8',   rir:'RIR 1',  rest:90, n:3},
+      {name:'Triceps Pushdown',    sets:'3×10–15', rir:'RIR 0*', rest:60, n:3},
+    ]},
+  ]},
+  {id:'cet',day:'ČET',title:'TRENING B',subtitle:'ZADNJI LANCI + LEĐA',color:'#ff4d6d',blocks:[
+    {label:'A',color:'#c8ff00',rest:'90–120 s',exercises:[
+      {name:'Trap Bar Deadlift',    sets:'4×6–8',  rir:'RIR 1–2',rest:120,n:4},
+      {name:'Hanging Leg Raise',    sets:'3×10–15',rir:'RIR 0*', rest:60, n:3},
+    ]},
+    {label:'B',color:'#ffb700',rest:'90 s',exercises:[
+      {name:'Bulgarian Split Squat',sets:'3×8–10', rir:'RIR 1',  rest:90, n:3},
+      {name:'Dips',                 sets:'3×8–12', rir:'RIR 1',  rest:90, n:3},
+    ]},
+    {label:'C',color:'#ff4d6d',rest:'90 s',exercises:[
+      {name:'T-Bar Row / Veslanje', sets:'4×8–10', rir:'RIR 1',  rest:90, n:4},
+    ]},
+  ]},
+  {id:'ned',day:'NED',title:'TRENING C',subtitle:'DELOAD / VOLUMEN',color:'#ffb700',blocks:[
+    {label:'A',color:'#c8ff00',rest:'90–120 s',exercises:[
+      {name:'Čučanj (–15%)',        sets:'3×6–8',  rir:'RIR 2',  rest:120,n:3},
+      {name:'Chin-Up (podhvat)',    sets:'3×6–10', rir:'RIR 1',  rest:90, n:3},
+    ]},
+    {label:'B',color:'#ffb700',rest:'90 s',exercises:[
+      {name:'Kosi Bench Press',     sets:'3×8–10', rir:'RIR 1',  rest:90, n:3},
+      {name:'Nordic Curl (asist.)', sets:'3×3–5',  rir:'RIR 1',  rest:90, n:3},
+    ]},
+    {label:'C',color:'#ff4d6d',rest:'60–90 s',exercises:[
+      {name:'Hip Thrust',           sets:'3×10–12',rir:'RIR 1',  rest:90, n:3},
+    ]},
+    {label:'D',color:'#00d4ff',rest:'60–90 s',exercises:[
+      {name:'Biceps Pregib',        sets:'3×10–12',rir:'RIR 0*', rest:60, n:3},
+      {name:'Bočno Podizanje',      sets:'3×10–12',rir:'RIR 0*', rest:60, n:3},
+    ]},
+  ]},
+];
+
+function flatEx(day){return day.blocks.flatMap(b=>b.exercises);}
+function isW(name){return WEIGHTED.includes(name);}
+
+let S=JSON.parse(localStorage.getItem('gymV5')||'{"done":{},"sets":{},"notes":{}}');
+let H=JSON.parse(localStorage.getItem('gymHistV5')||'[]');
+let timerInt=null,timerSec=0,timerTotal=0;
+function save(){localStorage.setItem('gymV5',JSON.stringify(S));}
+
+function initSets(key,n){
+  if(!S.sets[key])S.sets[key]=Array.from({length:n},()=>({w:'',r:'',done:false}));
+  while(S.sets[key].length<n)S.sets[key].push({w:'',r:'',done:false});
+  return S.sets[key];
+}
+
+function getLastSets(dayId,exName){
+  const p=H.find(h=>h.dayId===dayId);if(!p)return null;
+  const ex=p.exercises.find(e=>e.name===exName);return ex?ex.sets:null;
+}
+
+function init(){
+  const now=new Date();
+  const dn=['Ned','Pon','Uto','Sri','Čet','Pet','Sub'];
+  const mn=['Jan','Feb','Mar','Apr','Maj','Jun','Jul','Aug','Sep','Okt','Nov','Dec'];
+  document.getElementById('currentDate').textContent=`${dn[now.getDay()]}, ${now.getDate()} ${mn[now.getMonth()]} ${now.getFullYear()}`;
+  const tabsEl=document.getElementById('dayTabs');
+  const viewsEl=document.getElementById('dayViews');
+  DAYS.forEach((day,i)=>{
+    const tab=document.createElement('button');
+    tab.className='day-tab'+(i===0?' active':'');
+    tab.id='tab-'+day.id;tab.textContent=day.day;
+    tab.onclick=()=>switchDay(day.id);
+    tabsEl.insertBefore(tab,document.getElementById('histTabBtn'));
+    const view=document.createElement('div');
+    view.className='day-view'+(i===0?' visible':'');
+    view.id='view-'+day.id;
+    view.innerHTML=buildDay(day);
+    viewsEl.appendChild(view);
+  });
+  updateProgress();
+}
+
+function buildDay(day){
+  const total=flatEx(day).length;
+  let h=`<div class="day-header">
+    <div><div class="day-title" style="color:${day.color}">${day.title}</div><div class="day-subtitle">${day.subtitle}</div></div>
+    <div style="display:flex;align-items:center;gap:6px">
+      <div><div class="day-progress-bar"><div class="day-progress-fill" id="pf-${day.id}" style="width:0%;background:${day.color}"></div></div>
+      <div class="day-progress-text" id="pt-${day.id}">0 / ${total}</div></div>
+      <button class="btn-small" onclick="resetDay('${day.id}')">↺</button>
+    </div>
+  </div>`;
+  let gi=0;
+  day.blocks.forEach(b=>{
+    h+=`<div class="block-section"><div class="block-header">
+      <span class="block-label" style="color:${b.color};border-color:${b.color}">BLOK ${b.label}</span>
+      <span class="block-rest">⏱ ${b.rest}</span>
+      <div class="block-line"></div>
+    </div><div class="exercise-list">`;
+    b.exercises.forEach(ex=>{h+=buildCard(day,ex,gi);gi++;});
+    h+=`</div></div>`;
+  });
+  return h;
+}
+
+function buildCard(day,ex,idx){
+  const key=`${day.id}-${idx}`;
+  const done=S.done[key]||false;
+  const sets=initSets(key,ex.n);
+  const last=getLastSets(day.id,ex.name);
+  const weighted=isW(ex.name);
+
+  // Badge
+  let badge='<span class="last-badge">Nova</span>';
+  const lw=last?last.filter(s=>s.w).map(s=>parseFloat(s.w)):[];
+  const cw=sets.filter(s=>s.w).map(s=>parseFloat(s.w));
+  if(lw.length){
+    const lm=Math.max(...lw);
+    if(cw.length){const cm=Math.max(...cw);badge=cm>lm?`<span class="last-badge better">↑ ${cm}kg</span>`:cm<lm?`<span class="last-badge worse">↓ ${cm}kg</span>`:`<span class="last-badge same">= ${cm}kg</span>`;}
+    else badge=`<span class="last-badge">Preth: ${lm}kg</span>`;
+  }
+
+  // Rows
+  const wLabel=weighted?'POJAS (kg)':'TEŽINA (kg)';
+  const thead=`<tr><th>#</th><th>PRETH.</th><th>${wLabel}</th><th>PONAV.</th><th>✓</th></tr>`;
+  let rows='';
+  sets.forEach((s,si)=>{
+    const prev=last&&last[si]?last[si]:null;
+    const pl=prev?(weighted?`+${prev.w||0}kg×${prev.r||'?'}`:`${prev.w||'?'}kg×${prev.r||'?'}`):'—';
+    let dt='',dc='';
+    if(prev&&s.w&&prev.w){const d=parseFloat(s.w)-parseFloat(prev.w);if(d>0){dt=`+${d.toFixed(1)}`;dc='up';}else if(d<0){dt=`${d.toFixed(1)}`;dc='down';}else{dt='=';dc='eq';}}
+    rows+=`<tr>
+      <td><span class="set-num">${si+1}</span></td>
+      <td><span class="prev-val">${pl}</span></td>
+      <td><input type="number" class="set-input" id="w-${key}-${si}" value="${s.w||''}" placeholder="${weighted?'0':'kg'}" min="0" step="0.5" oninput="onInput('${key}',${si},'w',this.value,'${day.id}',${idx})" onclick="event.stopPropagation()"><div class="delta ${dc}" id="d-${key}-${si}">${dt}</div></td>
+      <td><input type="number" class="set-input" id="r-${key}-${si}" value="${s.r||''}" placeholder="rep" min="0" step="1" oninput="onInput('${key}',${si},'r',this.value,'${day.id}',${idx})" onclick="event.stopPropagation()"></td>
+      <td><button class="set-done-btn ${s.done?'checked':''}" id="sd-${key}-${si}" onclick="event.stopPropagation();toggleSet('${key}',${si},'${day.id}',${idx})">${s.done?'✓':''}</button></td>
+    </tr>`;
+  });
+
+  const pojasTag=weighted?`<span class="tag tag-bw">+ POJAS</span>`:'';
+
+  return `<div class="exercise-card${done?' done':''}" id="card-${key}" style="animation-delay:${idx*.04}s">
+    <div class="ex-header" onclick="toggleCard('${key}')">
+      <div class="ex-check">${done?'✓':''}</div>
+      <div class="ex-info">
+        <div class="ex-name">${ex.name}</div>
+        <div class="ex-meta"><span class="tag tag-sets">${ex.sets}</span>${ex.rir?`<span class="tag tag-rir">${ex.rir}</span>`:''}${pojasTag}</div>
+      </div>
+      <div class="ex-right">${badge}<span class="ex-chevron">▼</span></div>
+    </div>
+    <div class="set-panel">
+      <div class="set-table-wrap"><table class="set-table"><thead>${thead}</thead><tbody>${rows}</tbody></table></div>
+      <div class="panel-footer">
+        <textarea class="notes-input" placeholder="Beleška..." id="note-${key}" oninput="S.notes['${key}']=this.value;save()" onclick="event.stopPropagation()">${S.notes[key]||''}</textarea>
+        <button class="mark-all-btn" onclick="event.stopPropagation();markAll('${key}','${day.id}',${idx})">Završi sve ✓</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function toggleCard(key){document.getElementById('card-'+key).classList.toggle('open');}
+
+function onInput(key,si,field,val,dayId,exIdx){
+  S.sets[key][si][field]=val;save();
+  if(field==='w'){
+    const day=DAYS.find(d=>d.id===dayId);
+    const last=getLastSets(dayId,flatEx(day)[exIdx].name);
+    const prev=last&&last[si]?last[si]:null;
+    const dEl=document.getElementById(`d-${key}-${si}`);
+    if(dEl&&prev&&prev.w&&val){const d=parseFloat(val)-parseFloat(prev.w);if(d>0){dEl.textContent=`+${d.toFixed(1)}`;dEl.className='delta up';}else if(d<0){dEl.textContent=`${d.toFixed(1)}`;dEl.className='delta down';}else{dEl.textContent='=';dEl.className='delta eq';}}
+    else if(dEl){dEl.textContent='';dEl.className='delta';}
+  }
+}
+
+function toggleSet(key,si,dayId,exIdx){
+  const sets=S.sets[key];sets[si].done=!sets[si].done;save();
+  const btn=document.getElementById(`sd-${key}-${si}`);
+  if(btn){btn.classList.toggle('checked',sets[si].done);btn.textContent=sets[si].done?'✓':'';}
+  const allDone=sets.every(s=>s.done);
+  setExDone(key,dayId,exIdx,allDone);
+  if(allDone){const day=DAYS.find(d=>d.id===dayId);startTimer(flatEx(day)[exIdx].rest,flatEx(day)[exIdx].name);checkDayDone(dayId,day);}
+}
+
+function markAll(key,dayId,exIdx){
+  const day=DAYS.find(d=>d.id===dayId);
+  S.sets[key].forEach(s=>s.done=true);save();
+  S.sets[key].forEach((_,si)=>{const btn=document.getElementById(`sd-${key}-${si}`);if(btn){btn.classList.add('checked');btn.textContent='✓';}});
+  setExDone(key,dayId,exIdx,true);
+  startTimer(flatEx(day)[exIdx].rest,flatEx(day)[exIdx].name);
+  checkDayDone(dayId,day);
+}
+
+function setExDone(key,dayId,exIdx,done){
+  S.done[key]=done;save();
+  const card=document.getElementById('card-'+key);
+  const chk=card?.querySelector('.ex-check');
+  if(card)card.classList.toggle('done',done);
+  if(chk)chk.textContent=done?'✓':'';
+  updateProgress();
+}
+
+function checkDayDone(dayId,day){
+  if(flatEx(day).every((_,i)=>S.done[`${dayId}-${i}`])){saveToHistory(day);setTimeout(()=>showComplete(day.title),500);}
+}
+
+function switchDay(id){
+  document.querySelectorAll('.day-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('histTabBtn').classList.remove('active');
+  document.querySelectorAll('.day-view').forEach(v=>v.classList.remove('visible'));
+  document.getElementById('historyView').classList.remove('visible');
+  document.getElementById('tab-'+id).classList.add('active');
+  document.getElementById('view-'+id).classList.add('visible');
+}
+
+function switchToHistory(){
+  document.querySelectorAll('.day-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.day-view').forEach(v=>v.classList.remove('visible'));
+  document.getElementById('histTabBtn').classList.add('active');
+  document.getElementById('historyView').classList.add('visible');
+  renderHistory();
+}
+
+function resetDay(dayId){
+  const day=DAYS.find(d=>d.id===dayId);
+  flatEx(day).forEach((_,i)=>{const k=`${dayId}-${i}`;delete S.done[k];delete S.sets[k];delete S.notes[k];});
+  save();document.getElementById('view-'+dayId).innerHTML=buildDay(day);updateProgress();
+}
+
+function updateProgress(){
+  let tEx=0,tDone=0;
+  DAYS.forEach(day=>{
+    const exes=flatEx(day);
+    const done=exes.filter((_,i)=>S.done[`${day.id}-${i}`]).length;
+    const total=exes.length;tEx+=total;tDone+=done;
+    const pf=document.getElementById('pf-'+day.id);
+    const pt=document.getElementById('pt-'+day.id);
+    if(pf)pf.style.width=(total?done/total*100:0)+'%';
+    if(pt)pt.textContent=`${done} / ${total}`;
+    const tab=document.getElementById('tab-'+day.id);
+    if(tab)tab.classList.toggle('completed-tab',done===total&&total>0);
+  });
+  document.getElementById('globalProgress').textContent=`${tDone} / ${tEx}`;
+}
+
+function saveToHistory(day){
+  const today=new Date().toISOString().split('T')[0];
+  H=H.filter(h=>!(h.dayId===day.id&&h.date===today));
+  H.unshift({date:today,dayId:day.id,dayTitle:day.title,
+    exercises:flatEx(day).map((ex,i)=>({name:ex.name,weighted:isW(ex.name),sets:(S.sets[`${day.id}-${i}`]||[]).map(s=>({...s}))}))});
+  if(H.length>80)H=H.slice(0,80);
+  localStorage.setItem('gymHistV5',JSON.stringify(H));
+}
+
+function renderHistory(){
+  const el=document.getElementById('historyContent');
+  if(!H.length){el.innerHTML=`<div class="hist-empty">Nema sačuvanih treninga još.<br>Završi trening da bi se pojavio ovde.</div>`;return;}
+  const dn=['Ned','Pon','Uto','Sri','Čet','Pet','Sub'];
+  const mn=['Jan','Feb','Mar','Apr','Maj','Jun','Jul','Aug','Sep','Okt','Nov','Dec'];
+  let html='';
+  H.forEach(h=>{
+    const d=new Date(h.date+'T12:00:00');
+    html+=`<div class="hist-section-title">${dn[d.getDay()]} ${d.getDate()} ${mn[d.getMonth()]} ${d.getFullYear()} — ${h.dayTitle}</div>`;
+    h.exercises.forEach(ex=>{
+      const has=ex.sets.some(s=>s.w||s.r);if(!has)return;
+      html+=`<div class="hist-ex-row"><div class="hist-ex-name">${ex.name}</div><div class="hist-sets-row">`;
+      ex.sets.forEach((s,i)=>{
+        if(!s.w&&!s.r)return;
+        const label=ex.weighted?`${i+1}. +${s.w||0}kg × ${s.r||'?'}`:`${i+1}. ${s.w||'?'}kg × ${s.r||'?'}`;
+        html+=`<span class="hist-set-pill ${s.done?'done-pill':''}">${label}</span>`;
+      });
+      html+=`</div></div>`;
+    });
+  });
+  el.innerHTML=html;
+}
+
+function clearHistory(){
+  if(!confirm('Obrisati celu istoriju?'))return;
+  H=[];localStorage.setItem('gymHistV5',JSON.stringify(H));renderHistory();
+}
+
+function startTimer(sec,name){
+  if(timerInt)clearInterval(timerInt);
+  timerSec=sec;timerTotal=sec;
+  document.getElementById('timerExName').textContent=name;
+  document.getElementById('timerBar').classList.add('visible');
+  updateTimerUI();
+  timerInt=setInterval(()=>{timerSec--;if(timerSec<=0){clearInterval(timerInt);timerInt=null;document.getElementById('timerBar').classList.remove('visible');playBeep();return;}updateTimerUI();},1000);
+}
+
+function updateTimerUI(){
+  const m=Math.floor(timerSec/60),s=timerSec%60;
+  const disp=document.getElementById('timerDisplay');
+  const prog=document.getElementById('timerProgress');
+  disp.textContent=`${m}:${s.toString().padStart(2,'0')}`;
+  prog.style.width=((1-timerSec/timerTotal)*100)+'%';
+  const u=timerSec<=10;
+  disp.classList.toggle('urgent',u);prog.classList.toggle('urgent',u);
+}
+
+function skipTimer(){if(timerInt)clearInterval(timerInt);timerInt=null;document.getElementById('timerBar').classList.remove('visible');}
+
+function playBeep(){
+  try{const ctx=new(window.AudioContext||window.webkitAudioContext)();[0,.15,.3].forEach(t=>{const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=880;g.gain.setValueAtTime(.3,ctx.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+t+.1);o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+.15);});}catch(e){}
+}
+
+function showComplete(title){
+  document.getElementById('completeSub').textContent=`${title} — sve vežbe završene! 💪`;
+  document.getElementById('completeOverlay').classList.add('visible');
+  const cols=['#c8ff00','#ff4d6d','#ffb700','#00d4ff'];
+  for(let i=0;i<45;i++){setTimeout(()=>{const dot=document.createElement('div');dot.className='confetti-dot';dot.style.cssText=`left:${Math.random()*100}vw;top:-10px;background:${cols[Math.floor(Math.random()*cols.length)]};animation-duration:${1.4+Math.random()}s`;document.body.appendChild(dot);setTimeout(()=>dot.remove(),3000);},i*40);}
+}
+
+function closeComplete(){document.getElementById('completeOverlay').classList.remove('visible');}
+
+init();
+</script>
+</body>
+</html>
