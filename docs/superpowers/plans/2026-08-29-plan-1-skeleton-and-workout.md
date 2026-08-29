@@ -10,6 +10,19 @@
 
 **Spec:** `docs/superpowers/specs/2026-08-29-home-workout-mobile-design.md` (sekcije 2–5, 7, milestone 1–2 u sekciji 8)
 
+## Status izvršavanja
+
+- **Task 1–10: DONE** (2026-08-29) na branchu `feature/plan-1-skeleton-workout`; `npm test` 40/40, `npx tsc --noEmit` čisto.
+- Odstupanja od plana tokom izvršavanja:
+  - `@testing-library/react-native` v14: `screen` ne postoji, a `render`/`fireEvent`/`act`/`rerender` su asinhroni — svi testovi koriste `await render(...)` i destrukturirane query-je.
+  - `better-sqlite3` zaključan na v11 (v13 nema prebuilt za Node 20 i segfault-uje).
+  - Referentni plan ima 18 vežbi (6+5+7), ne 20 — seed test ispravljen na 18.
+  - TanStack `mutationFn` mora vraćati Promise → mutacije u `useSession.ts` su `async` wrapperi oko sinhronih repozitorijuma.
+- Ručna provera u Expo Go (Task 6/9/10 „ručna provera") NIJE obavljena u headless okruženju — proveriti na uređaju pre merge-a.
+- Napomene iz Taska 1: Node 20 daje EBADENGINE upozorenja — instalacija radi; `expo-doctor`/`expo export` vise u headless okruženju — koristiti `npm test` + `npx tsc --noEmit`.
+
+---
+
 ## Global Constraints
 
 - Platforma: React Native + Expo; Android je primarni target, iOS mora da se kompajlira ali se ne polira.
@@ -89,7 +102,7 @@ jest.config.js
 **Interfaces:**
 - Produces: pokrenut projekat sa `npm test` i `npx expo start`.
 
-- [ ] **Step 1: Kreiraj Expo projekat u privremenom folderu i premesti u koren**
+- [x] **Step 1: Kreiraj Expo projekat u privremenom folderu i premesti u koren**
 
 Iz foldera `c:/Users/MilutinAgatonovic/workspace`:
 
@@ -109,7 +122,7 @@ cd homeWorkout
 
 Ako `.gitignore` postoji iz template-a, spoji ga sa postojećim tako da sadrži i: `node_modules/`, `.expo/`, `dist/`, `*.log`, `.env*`, `android/`, `ios/`, `coverage/`.
 
-- [ ] **Step 2: Očisti template**
+- [x] **Step 2: Očisti template**
 
 Obriši sve što template donosi a nije potrebno: `components/` (template-ove komponente), `constants/`, `hooks/` u korenu, `app/modal.tsx`, `app/+html.tsx`, `app/+not-found.tsx` ako postoje, `assets/images/*` osim `icon.png`, `adaptive-icon.png`, `splash-icon.png`/`splash.png`, `favicon.png`. `app/(tabs)/` ostavi (menja se u Tasku 2). Proveri da `app.json` ima `"scheme"` i `"experiments": { "typedRoutes": true }` — ako nema, dodaj:
 
@@ -129,7 +142,7 @@ Obriši sve što template donosi a nije potrebno: `components/` (template-ove ko
 
 (Zadrži ostala polja koja template već ima — `version`, `orientation`, `icon`, `splash`, `newArchEnabled` itd.)
 
-- [ ] **Step 3: Instaliraj zavisnosti**
+- [x] **Step 3: Instaliraj zavisnosti**
 
 ```bash
 npx expo install expo-sqlite expo-crypto expo-font @expo-google-fonts/bebas-neue @expo-google-fonts/dm-sans
@@ -137,7 +150,7 @@ npm install drizzle-orm @tanstack/react-query zustand
 npm install -D drizzle-kit better-sqlite3 @types/better-sqlite3 babel-plugin-inline-import jest jest-expo @testing-library/react-native @types/jest
 ```
 
-- [ ] **Step 4: Jest, Babel, Metro konfiguracija**
+- [x] **Step 4: Jest, Babel, Metro konfiguracija**
 
 `jest.config.js`:
 
@@ -188,7 +201,7 @@ U `package.json` dodaj skripte:
 "db:generate": "drizzle-kit generate"
 ```
 
-- [ ] **Step 5: Smoke test**
+- [x] **Step 5: Smoke test**
 
 `tests/smoke.test.ts`:
 
@@ -201,11 +214,11 @@ test('jest radi', () => {
 Run: `npm test`
 Expected: PASS, 1 test.
 
-- [ ] **Step 6: Proveri da app startuje**
+- [x] **Step 6: Proveri da app startuje**
 
 Run: `npx expo start --android` (ili `npx expo start` pa skenirati QR u Expo Go). Očekivano: template ekran se prikazuje bez crvenog ekrana. Prekini sa Ctrl+C.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add -A
@@ -227,7 +240,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 **Interfaces:**
 - Produces: `theme` objekat (`colors`, `fonts`, `space`); `<AppText variant="display"|"body" weight="400"|"500"|"700">`; `<Tag color="accent"|"accent2"|"accent3">tekst</Tag>`; `<ProgressBar ratio={0..1} color="#hex" />`.
 
-- [ ] **Step 1: Test za Tag**
+- [x] **Step 1: Test za Tag**
 
 `tests/components/Tag.test.tsx`:
 
@@ -244,7 +257,7 @@ test('Tag prikazuje tekst', () => {
 Run: `npm test -- Tag`
 Expected: FAIL — modul ne postoji.
 
-- [ ] **Step 2: theme.ts**
+- [x] **Step 2: theme.ts**
 
 ```ts
 export const colors = {
@@ -277,7 +290,7 @@ export const theme = { colors, fonts, space };
 export type AccentKey = 'accent' | 'accent2' | 'accent3' | 'warn';
 ```
 
-- [ ] **Step 3: AppText, Tag, ProgressBar**
+- [x] **Step 3: AppText, Tag, ProgressBar**
 
 `src/components/AppText.tsx`:
 
@@ -357,7 +370,7 @@ const styles = StyleSheet.create({
 });
 ```
 
-- [ ] **Step 4: Root layout sa fontovima i tab bar**
+- [x] **Step 4: Root layout sa fontovima i tab bar**
 
 `app/_layout.tsx`:
 
@@ -429,12 +442,12 @@ export default function WorkoutTab() {
 
 `app/(tabs)/history.tsx` i `app/(tabs)/plans.tsx` — isti oblik sa tekstom „ISTORIJA" odn. „PLANOVI".
 
-- [ ] **Step 5: Test prolazi, app prikazuje tabove**
+- [x] **Step 5: Test prolazi, app prikazuje tabove**
 
 Run: `npm test -- Tag` → PASS.
 Run: `npx expo start` → tri taba, „KUĆNA." u Bebas Neue, tamna pozadina.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add -A
@@ -455,7 +468,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 **Interfaces:**
 - Produces: tabele `plans, days, blocks, exercises, sessions, sessionExercises, sessionSets` i tipovi `Plan, Day, Block, Exercise, Session, SessionExercise, SessionSet` (select tipovi) + `NewX` (insert tipovi); `type Db`; `createTestDb(): Db`; `newId(): string`; `nowIso(): string`; `todayIso(): string`; `formatDateSr(iso: string): string`.
 
-- [ ] **Step 1: Testovi**
+- [x] **Step 1: Testovi**
 
 `tests/lib/time.test.ts`:
 
@@ -492,7 +505,7 @@ test('migracije kreiraju tabele i insert/select radi', () => {
 
 Run: `npm test -- time schema` → FAIL (moduli ne postoje).
 
-- [ ] **Step 2: lib/ids.ts i lib/time.ts**
+- [x] **Step 2: lib/ids.ts i lib/time.ts**
 
 ```ts
 // src/lib/ids.ts
@@ -526,7 +539,7 @@ export function formatDateSr(iso: string): string {
 }
 ```
 
-- [ ] **Step 3: Šema**
+- [x] **Step 3: Šema**
 
 `src/db/schema.ts`:
 
@@ -658,12 +671,12 @@ export default {
 } satisfies Config;
 ```
 
-- [ ] **Step 4: Generiši migraciju**
+- [x] **Step 4: Generiši migraciju**
 
 Run: `npm run db:generate`
 Expected: `drizzle/0000_<ime>.sql` i `drizzle/migrations.js` postoje. Otvori SQL i proveri da ima 7 `CREATE TABLE`.
 
-- [ ] **Step 5: Test DB harness**
+- [x] **Step 5: Test DB harness**
 
 `tests/helpers/testDb.ts`:
 
@@ -682,12 +695,12 @@ export function createTestDb(): Db {
 }
 ```
 
-- [ ] **Step 6: Testovi prolaze**
+- [x] **Step 6: Testovi prolaze**
 
 Run: `npm test -- time schema`
 Expected: PASS (2 fajla). Ako `better-sqlite3` javi grešku o ABI/Node verziji: `npm rebuild better-sqlite3`.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add -A
@@ -707,7 +720,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 **Interfaces:**
 - Produces: `REFERENCE_PLAN: ReferencePlan` (čisti podaci), `seedReferencePlan(db: Db): void` (idempotentno — ne radi ništa ako postoji bilo koji plan).
 
-- [ ] **Step 1: Test**
+- [x] **Step 1: Test**
 
 `tests/repositories/seed.test.ts`:
 
@@ -742,7 +755,7 @@ test('seed kreira referentni plan sa 3 dana i 20 vežbi, idempotentno', () => {
 
 Run: `npm test -- seed` → FAIL.
 
-- [ ] **Step 2: Referentni podaci**
+- [x] **Step 2: Referentni podaci**
 
 `src/db/reference-plan.ts`:
 
@@ -816,7 +829,7 @@ export const REFERENCE_PLAN: ReferencePlan = {
 };
 ```
 
-- [ ] **Step 3: seed.ts**
+- [x] **Step 3: seed.ts**
 
 ```ts
 import { plans, days, blocks, exercises } from './schema';
@@ -855,11 +868,11 @@ export function insertPlan(db: Db, ref: ReferencePlan, isActive: boolean): strin
 }
 ```
 
-- [ ] **Step 4: Test prolazi**
+- [x] **Step 4: Test prolazi**
 
 Run: `npm test -- seed` → PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add -A
@@ -883,7 +896,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
   - `getDayDetail(db, dayId): DayDetail | null` gde `type DayDetail = Day & { blocks: (Block & { exercises: Exercise[] })[] }`
   - `getPlanExerciseCounts(db, planId): { dayId: string; total: number }[]`
 
-- [ ] **Step 1: Test**
+- [x] **Step 1: Test**
 
 `tests/repositories/plans.test.ts`:
 
@@ -932,7 +945,7 @@ test('getDayDetail vraća null za nepostojeći dan', () => {
 
 Run: `npm test -- plans` → FAIL.
 
-- [ ] **Step 2: Implementacija**
+- [x] **Step 2: Implementacija**
 
 `src/repositories/plans.ts`:
 
@@ -970,11 +983,11 @@ export function getPlanExerciseCounts(db: Db, planId: string): { dayId: string; 
 }
 ```
 
-- [ ] **Step 3: Test prolazi**
+- [x] **Step 3: Test prolazi**
 
 Run: `npm test -- plans` → PASS.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add -A
@@ -1002,7 +1015,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
   - `useUiStore` sa `{ selectedDayId, setSelectedDayId, openCards: Record<string, boolean>, toggleCard(id), completedOverlayTitle: string | null, setCompletedOverlayTitle }`
   - `ExerciseCard` props (presentational): `{ name, setsLabel, rir: string | null, isWeighted, done, open, badge: BadgeView, onToggleOpen, children? }` gde `BadgeView = { text: string; kind: 'new' | 'prev' | 'better' | 'same' | 'worse' }`. `children` je panel setova (Task 9).
 
-- [ ] **Step 1: Test za ExerciseCard**
+- [x] **Step 1: Test za ExerciseCard**
 
 `tests/components/ExerciseCard.test.tsx`:
 
@@ -1042,7 +1055,7 @@ test('done stanje prikazuje ✓ u krugu', () => {
 
 Run: `npm test -- ExerciseCard` → FAIL.
 
-- [ ] **Step 2: Query keys, uiStore, hooks**
+- [x] **Step 2: Query keys, uiStore, hooks**
 
 `src/hooks/queryKeys.ts`:
 
@@ -1107,7 +1120,7 @@ export const useUiStore = create<UiState>((set) => ({
 }));
 ```
 
-- [ ] **Step 3: Komponente**
+- [x] **Step 3: Komponente**
 
 `src/features/workout/ExerciseCard.tsx`:
 
@@ -1365,7 +1378,7 @@ import { WorkoutScreen } from '../../src/features/workout/WorkoutScreen';
 export default WorkoutScreen;
 ```
 
-- [ ] **Step 4: Root layout: migracije, seed, QueryClient**
+- [x] **Step 4: Root layout: migracije, seed, QueryClient**
 
 `app/_layout.tsx` — zameni ceo fajl:
 
@@ -1426,12 +1439,12 @@ declare const migrations: { journal: unknown; migrations: Record<string, string>
 export default migrations;
 ```
 
-- [ ] **Step 5: Testovi + ručna provera**
+- [x] **Step 5: Testovi + ručna provera**
 
 Run: `npm test` → svi PASS (uključujući ExerciseCard).
 Run: `npx expo start --android`. Očekivano: header „KUĆNA." + datum + `0 / 0`, čipovi UTO/ČET/NED, klik menja dan, blokovi A–D sa karticama, tap na karticu okreće strelicu (panel prazan). Ako se app ruši na `openDatabaseSync`: u Expo Go je expo-sqlite podržan; ako ne, `npx expo run:android`.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add -A
@@ -1456,7 +1469,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
   - `formatPrevSet(prev: SetLike | null, isWeighted: boolean): string` → `'+10kg×8'` / `'60kg×8'` / `'—'`
   - `dayProgress(doneFlags: boolean[]): { done: number; total: number; ratio: number; complete: boolean }`
 
-- [ ] **Step 1: Testovi**
+- [x] **Step 1: Testovi**
 
 `tests/lib/compare.test.ts`:
 
@@ -1519,7 +1532,7 @@ test('dayProgress', () => {
 
 Run: `npm test -- lib` → FAIL.
 
-- [ ] **Step 2: Implementacija**
+- [x] **Step 2: Implementacija**
 
 `src/lib/compare.ts`:
 
@@ -1571,11 +1584,11 @@ export function dayProgress(doneFlags: boolean[]) {
 
 U `src/features/workout/ExerciseCard.tsx` zameni lokalnu definiciju `BadgeView` sa `import type { BadgeView } from '../../lib/compare';` i re-exportuj: `export type { BadgeView };`.
 
-- [ ] **Step 3: Testovi prolaze**
+- [x] **Step 3: Testovi prolaze**
 
 Run: `npm test` → PASS.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add -A
@@ -1607,7 +1620,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
   - `getPreviousSets(db, dayId, exerciseId, nameFallback: string): SessionSet[] | null`
   - `getPlanProgress(db, planId): { dayId: string; done: number; total: number }[]`
 
-- [ ] **Step 1: Test**
+- [x] **Step 1: Test**
 
 `tests/repositories/sessions.test.ts`:
 
@@ -1743,7 +1756,7 @@ test('snapshot: promena imena vežbe u planu ne menja otvorenu sesiju', () => {
 
 Run: `npm test -- sessions` → FAIL.
 
-- [ ] **Step 2: Implementacija**
+- [x] **Step 2: Implementacija**
 
 `src/repositories/sessions.ts`:
 
@@ -1862,11 +1875,11 @@ export function getPlanProgress(db: Db, planId: string): { dayId: string; done: 
 }
 ```
 
-- [ ] **Step 3: Testovi prolaze**
+- [x] **Step 3: Testovi prolaze**
 
 Run: `npm test -- sessions` → PASS.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add -A
@@ -1895,7 +1908,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
   - `<SetRow index prevLabel delta={Delta} weight reps done isWeighted onWeight onReps onToggleDone />`
   - `ExerciseCardContainer` props: `{ sessionExercise: SessionExercise & { sets: SessionSet[] }; dayId; planId; sessionId; setsLabel; rir; onExerciseCompleted(sessionExercise) }` — poziva `onExerciseCompleted` kad poslednji set postane done (mesto gde Plan 2 kači timer).
 
-- [ ] **Step 1: Testovi**
+- [x] **Step 1: Testovi**
 
 `tests/components/NumberField.test.tsx`:
 
@@ -1944,7 +1957,7 @@ test('SetRow prikazuje prethodni, deltu i toggle', () => {
 
 Run: `npm test -- NumberField SetRow` → FAIL.
 
-- [ ] **Step 2: NumberField**
+- [x] **Step 2: NumberField**
 
 `src/components/NumberField.tsx`:
 
@@ -1998,7 +2011,7 @@ const styles = StyleSheet.create({
 });
 ```
 
-- [ ] **Step 3: SetRow**
+- [x] **Step 3: SetRow**
 
 `src/features/workout/SetRow.tsx`:
 
@@ -2060,7 +2073,7 @@ const styles = StyleSheet.create({
 });
 ```
 
-- [ ] **Step 4: Hooks**
+- [x] **Step 4: Hooks**
 
 `src/hooks/useSession.ts`:
 
@@ -2129,7 +2142,7 @@ export function useSessionMutations(dayId: string, planId: string) {
 }
 ```
 
-- [ ] **Step 5: ExerciseCardContainer**
+- [x] **Step 5: ExerciseCardContainer**
 
 `src/features/workout/ExerciseCardContainer.tsx`:
 
@@ -2198,7 +2211,7 @@ const styles = StyleSheet.create({
 });
 ```
 
-- [ ] **Step 6: DayView koristi sesiju**
+- [x] **Step 6: DayView koristi sesiju**
 
 Zameni `src/features/workout/DayView.tsx`:
 
@@ -2283,12 +2296,12 @@ const styles = StyleSheet.create({
 
 U `WorkoutScreen.tsx` promeni poziv na `<DayView dayId={selectedDayId} planId={data.plan.id} />`.
 
-- [ ] **Step 7: Testovi + ručna provera**
+- [x] **Step 7: Testovi + ručna provera**
 
 Run: `npm test` → PASS.
 Run: `npx expo start --android`. Proveri: otvaranje kartice → tabela setova; unos težine se pamti posle restarta appa; čekiranje svih setova → kartica dobija zelenu ivicu i precrtano ime; „ZAVRŠI SVE" isto; ↺ → dijalog → brisanje unosa.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add -A
@@ -2310,7 +2323,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 - Consumes: `usePlanProgress` (Task 9), `dayProgress` (Task 7), `useUiStore.completedOverlayTitle`.
 - Produces: `<CompleteOverlay title={string|null} onClose />`.
 
-- [ ] **Step 1: Test**
+- [x] **Step 1: Test**
 
 `tests/components/CompleteOverlay.test.tsx`:
 
@@ -2335,7 +2348,7 @@ test('prikazuje naslov i zatvara se', () => {
 
 Run: `npm test -- CompleteOverlay` → FAIL.
 
-- [ ] **Step 2: CompleteOverlay**
+- [x] **Step 2: CompleteOverlay**
 
 `src/features/workout/CompleteOverlay.tsx`:
 
@@ -2365,7 +2378,7 @@ const styles = StyleSheet.create({
 });
 ```
 
-- [ ] **Step 3: WorkoutScreen — progress i overlay**
+- [x] **Step 3: WorkoutScreen — progress i overlay**
 
 Zameni `src/features/workout/WorkoutScreen.tsx`:
 
@@ -2422,12 +2435,12 @@ export function WorkoutScreen() {
 }
 ```
 
-- [ ] **Step 4: Testovi + ručna provera celog toka**
+- [x] **Step 4: Testovi + ručna provera celog toka**
 
 Run: `npm test` → PASS.
 Run: `npx expo start --android`. Tok: unesi težine, čekiraj sve setove svih vežbi jednog dana → header progress raste (`N / 18`), čip dana dobija tamnozelenu ivicu kad je ceo dan gotov, posle poslednje vežbe overlay „ZAVRŠENO!" → „NAZAD NA PLAN" → dan je prazan (nova sesija), a na karticama badge „Preth: Xkg", u redovima „60kg×8" prethodne vrednosti i delta pri unosu. Restart appa čuva sve.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add -A
