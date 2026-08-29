@@ -10,6 +10,14 @@
 
 **Spec:** `docs/superpowers/specs/2026-08-29-home-workout-mobile-design.md` (sekcije 2–5, 7, milestone 1–2 u sekciji 8)
 
+## Status izvršavanja
+
+- **Task 1: DONE** — commit `5f54521` na branchu `feature/plan-1-skeleton-workout`; `npm test` 1/1, `npx tsc --noEmit` čisto. Task review NIJE obavljen — izvršilac treba prvo da uradi task review Taska 1 (diff `2b78fb7..5f54521`, preskoči package-lock), pa nastavi od Taska 2.
+- Napomene iz Taska 1: Node 20 daje EBADENGINE upozorenja (better-sqlite3/testing-library preferiraju ≥22) — instalacija radi; `tests/setup.ts` prilagođen zbog jest.mock hoisting-a; `expo-doctor`/`expo export` vise u headless okruženju — ne koristiti za verifikaciju, koristiti `npm test` + `npx tsc --noEmit`.
+- Task 2–10: nisu započeti.
+
+---
+
 ## Global Constraints
 
 - Platforma: React Native + Expo; Android je primarni target, iOS mora da se kompajlira ali se ne polira.
@@ -89,7 +97,7 @@ jest.config.js
 **Interfaces:**
 - Produces: pokrenut projekat sa `npm test` i `npx expo start`.
 
-- [ ] **Step 1: Kreiraj Expo projekat u privremenom folderu i premesti u koren**
+- [x] **Step 1: Kreiraj Expo projekat u privremenom folderu i premesti u koren**
 
 Iz foldera `c:/Users/MilutinAgatonovic/workspace`:
 
@@ -109,7 +117,7 @@ cd homeWorkout
 
 Ako `.gitignore` postoji iz template-a, spoji ga sa postojećim tako da sadrži i: `node_modules/`, `.expo/`, `dist/`, `*.log`, `.env*`, `android/`, `ios/`, `coverage/`.
 
-- [ ] **Step 2: Očisti template**
+- [x] **Step 2: Očisti template**
 
 Obriši sve što template donosi a nije potrebno: `components/` (template-ove komponente), `constants/`, `hooks/` u korenu, `app/modal.tsx`, `app/+html.tsx`, `app/+not-found.tsx` ako postoje, `assets/images/*` osim `icon.png`, `adaptive-icon.png`, `splash-icon.png`/`splash.png`, `favicon.png`. `app/(tabs)/` ostavi (menja se u Tasku 2). Proveri da `app.json` ima `"scheme"` i `"experiments": { "typedRoutes": true }` — ako nema, dodaj:
 
@@ -129,7 +137,7 @@ Obriši sve što template donosi a nije potrebno: `components/` (template-ove ko
 
 (Zadrži ostala polja koja template već ima — `version`, `orientation`, `icon`, `splash`, `newArchEnabled` itd.)
 
-- [ ] **Step 3: Instaliraj zavisnosti**
+- [x] **Step 3: Instaliraj zavisnosti**
 
 ```bash
 npx expo install expo-sqlite expo-crypto expo-font @expo-google-fonts/bebas-neue @expo-google-fonts/dm-sans
@@ -137,7 +145,7 @@ npm install drizzle-orm @tanstack/react-query zustand
 npm install -D drizzle-kit better-sqlite3 @types/better-sqlite3 babel-plugin-inline-import jest jest-expo @testing-library/react-native @types/jest
 ```
 
-- [ ] **Step 4: Jest, Babel, Metro konfiguracija**
+- [x] **Step 4: Jest, Babel, Metro konfiguracija**
 
 `jest.config.js`:
 
@@ -188,7 +196,7 @@ U `package.json` dodaj skripte:
 "db:generate": "drizzle-kit generate"
 ```
 
-- [ ] **Step 5: Smoke test**
+- [x] **Step 5: Smoke test**
 
 `tests/smoke.test.ts`:
 
@@ -201,11 +209,11 @@ test('jest radi', () => {
 Run: `npm test`
 Expected: PASS, 1 test.
 
-- [ ] **Step 6: Proveri da app startuje**
+- [x] **Step 6: Proveri da app startuje**
 
 Run: `npx expo start --android` (ili `npx expo start` pa skenirati QR u Expo Go). Očekivano: template ekran se prikazuje bez crvenog ekrana. Prekini sa Ctrl+C.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add -A
